@@ -188,9 +188,10 @@ been seen reporting on a real pull request**.
 ## How the shared gates are pinned
 
 `ci.yml` calls two workflows from `Abhijeet34/gates`, each pinned to the full commit of a gates
-release with a `# vN` comment (currently v4, `2d686fa`). A pinned bootstrap runs gates at its own
-commit while the caller has no `.github/gates.lock`, which is this repository's state; the README
-of gates, "Pinning", owns the rule. Both calls run under `permissions: contents: read` and pass no
+release with a `# vN` comment (currently v4, `2d686fa`). The bootstrap runs gates at the commit
+[`.github/gates.lock`](.github/gates.lock) names, currently v8 (`7c07f96`), not at its own; it
+would fall back to its own commit only if the lock were removed. The README of gates, "Pinning",
+owns the rule. Both calls run under `permissions: contents: read` and pass no
 `secrets:`. A third caller, [`gate-shadow.yml`](.github/workflows/gate-shadow.yml), runs the rows of
 [`.github/gates.toml`](.github/gates.toml) in shadow at the same pin; it is in its own file so
 `checks` cannot depend on it, and it gates nothing.
@@ -201,7 +202,9 @@ of gates, "Pinning", owns the rule. Both calls run under `permissions: contents:
   comes from the bump identity, so never bundle a lock with other edits.
 - **Drift check**: `shared-secret-scan.yml` fails a caller whose `.gitleaks.toml`,
   `.githooks/pre-push` or `.githooks/commit-msg` differ from gates at the locked commit; the fix
-  is to re-sync from upstream, never to edit them here.
+  is to re-sync from upstream, never to edit them here. `.githooks/pre-commit` is a synced copy
+  too, but the check compares it only once the lock names a gates commit that contains `437a109`;
+  v8 does not.
 - **Do not go back to `@main`**; `sha_pinning_required` is on for this repository, and a moving
   ref is what the pin replaced.
 
