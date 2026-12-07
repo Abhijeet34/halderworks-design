@@ -5,7 +5,7 @@ A design system for instruments of record: software whose job is to be trusted a
 Twelve-step colour ramps with a contrast floor on every step, named roles that point at steps, two themes and a high-contrast set, a rem type ramp under a five-step text-size setting, two densities, and a plain-CSS component layer.
 Every value traces to a measurement, and the repository carries the tools that prove it.
 
-[SKILL.md](SKILL.md) is the entry point for a model, and [Building a screen with it](#building-a-screen-with-it) below is the one for a developer.
+[SKILL.md](SKILL.md) is the entry point for a model, and [Building a screen with it](#usage-building-a-screen-with-it) below is the one for a developer.
 [design/00-brand-book.md](design/00-brand-book.md) opens the book: the foundations, written once, and the component sheets, generated.
 [AGENTS.md](AGENTS.md) is for changing the system itself.
 
@@ -28,41 +28,25 @@ So the book states each foundation once and names the file that enforces it, and
   `tools/contrast.py` certifies every step and every role again with arithmetic it shares with nothing, and carries its own list of what must hold, so a floor cannot be weakened in the same edit as the value it guards.
   `tools/painted.py` then measures the same pairs on the pixels a browser paints.
 - **Permission is a table, not a convention.**
-  Two roles both existing does not make them a pair: [design/10-color.md](design/10-color.md#which-ink-may-sit-on-which-ground) lists the pairs `tools/contrast.py` certifies, and `tests/components.py` refuses a component that paints any other pair without measuring it itself.
+  Two roles both existing does not make them a pair: [design/10-color.md](design/10-color.md#which-ink-may-sit-on-which-ground) lists the pairs `tools/contrast.py` certifies, and `tests/components.py` refuses a component that paints any other pair without measuring it itself, and a solid or a control's track that does not hold 3:1, by its fill or by its own edge, on the five page grounds, or on its own halo where it paints one.
+  It does not see a ground set by nesting: a button inside a tinted callout or a selected row is measured on the page grounds, never on the tint, unless that pairing is entered by hand, as the toast's buttons are on ink.
 - **The text size is the reader's.**
   Type, space and controls are rem, five settings move the root from 13 to 22px, and `tests/exports.py` holds every export to its floors at each of them.
 - **Rhythm is a checked property, not a claim.**
   `tests/exports.py` refuses an off-unit space or size value that is not declared with a reason - in both directions, so the exception list cannot rot.
   [design/30-space.md](design/30-space.md#the-unit) names the unit and the exceptions.
 
-## Building a screen with it
-
-For a developer on a Halderworks product with a screen to build.
-Every step names the one file that owns it.
-
-1. **Load the tokens and the components.**
-   Copy [exports/variables.css](exports/variables.css), the `fonts/` directory with its [fonts.css](fonts/fonts.css), and [components/components.css](components/components.css) into the product and import them before the product's own stylesheet, as [design/00-brand-book.md](design/00-brand-book.md#loading-it-in-a-product) shows.
-   A Tailwind v4 project takes [exports/theme.css](exports/theme.css) instead of the variables, and a product with its own brand takes the same files from `examples/<product>/exports/`.
-   Dark theme is `data-theme="dark"` on the root, compact density is `data-density="compact"` on any ancestor, and with neither set the page follows `prefers-color-scheme`.
-2. **Find the component's sheet** in [design/64-component-sheets.md](design/64-component-sheets.md), and build from it rather than from a screenshot.
-   A surface with no sheet is either declined or admitted-but-undrawn in [the brand book's table](design/00-brand-book.md#what-the-house-has-and-what-it-does-not), or a gap to report.
-3. **Pair an ink with a ground only from the table** in [design/10-color.md](design/10-color.md#which-ink-may-sit-on-which-ground).
-   Every colour, size, radius, duration, breakpoint and z-index is a `var(--hw-*)`; a literal is off-system.
-4. **Give every control its states and keys** from its sheet and from [design/60-accessibility.md](design/60-accessibility.md).
-5. **Answer the questions** under [Before a screen ships](design/00-brand-book.md#before-a-screen-ships) against the finished screen.
-6. **Where a value is missing, use the nearest house value and say so** in the pull request, in the form [the brand book](design/00-brand-book.md#the-rule-that-matters-most) shows.
-   Product-specific tokens go in the product's own namespace, `--quoth-`, never by redefining an `hw-` token.
-
-A product takes its identity from a brand file, `ramps/brands/<product>.json`: a neutral, five to eight named hues, and a shape register, an icon stroke and faces from the house roster ([design/12-brand.md](design/12-brand.md)).
-`python3 tools/ramps.py` builds it in the house's own token names, and `tools/contrast.py` refuses it if one role fails.
-At accent hue 150 it refuses, because the selected-row fill sits 0.4 CIEDE2000 from `--hw-success-fill` against the 5 [design/12-brand.md](design/12-brand.md#the-bars-every-brand-is-held-to) requires.
-
-## How a model loads it
+## Install: how a model loads it
 
 There is nothing to install and nothing to build.
 The whole system is files, and the one script, `components/radiogroup.js`, gives a segmented control its arrow keys.
 
-1. Clone or vendor this repository where the model can read it.
+1. Clone or vendor this repository where the model can read it:
+
+   ```bash
+   git clone https://github.com/Abhijeet34/halderworks-design.git
+   ```
+
 2. Point the model at [SKILL.md](SKILL.md).
    It fires on "about to write or restyle any UI" and routes to the file that answers the question in hand.
 3. If context is tight, [exports/DESIGN.compact.md](exports/DESIGN.compact.md) is the whole value set in one file.
@@ -83,11 +67,27 @@ Other forms of the same values, for a tool that wants one:
 | [fonts/fonts.css](fonts/fonts.css) | the house faces, Archivo, Literata and IBM Plex Mono, self-hosted as WOFF2 with each face's OFL text; no request leaves the product's origin |
 | [ramps/brands/house.json](ramps/brands/house.json) | the **source** every file above is generated from: the neutral and the named hues, with [ramps/roles.css](ramps/roles.css) and [ramps/scales.css](ramps/scales.css) |
 
-## Changing the system
+## Usage: building a screen with it
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how a change is proposed.
-[AGENTS.md](AGENTS.md) holds the tools and the suite that checks them, the rules a change to a token or a rule is held to, what CI requires before a merge, and what the weekly maintenance job does and does not check.
-[docs/publication-record.md](docs/publication-record.md) records how the first publication was scrubbed and verified.
+For a developer on a Halderworks product with a screen to build.
+Every step names the one file that owns it.
+
+1. **Load the tokens and the components.**
+   Copy [exports/variables.css](exports/variables.css), the `fonts/` directory with its [fonts.css](fonts/fonts.css), and [components/components.css](components/components.css) into the product and import them before the product's own stylesheet, as [design/00-brand-book.md](design/00-brand-book.md#loading-it-in-a-product) shows.
+   A Tailwind v4 project takes [exports/theme.css](exports/theme.css) instead of the variables, and a product with its own brand takes the same files from `examples/<product>/exports/`.
+   Dark theme is `data-theme="dark"` on the root, compact density is `data-density="compact"` on any ancestor, and with neither set the page follows `prefers-color-scheme`.
+2. **Find the component's sheet** in [design/64-component-sheets.md](design/64-component-sheets.md), and build from it rather than from a screenshot.
+   A surface with no sheet is either declined or admitted-but-undrawn in [the brand book's table](design/00-brand-book.md#what-the-house-has-and-what-it-does-not), or a gap to report.
+3. **Pair an ink with a ground only from the table** in [design/10-color.md](design/10-color.md#which-ink-may-sit-on-which-ground).
+   Every colour, size, radius, duration, breakpoint and z-index is a `var(--hw-*)`; a literal is off-system.
+4. **Give every control its states and keys** from its sheet and from [design/60-accessibility.md](design/60-accessibility.md).
+5. **Answer the questions** under [Before a screen ships](design/00-brand-book.md#before-a-screen-ships) against the finished screen.
+6. **Where a value is missing, use the nearest house value and say so** in the pull request, in the form [the brand book](design/00-brand-book.md#the-rule-that-matters-most) shows.
+   Product-specific tokens go in the product's own namespace, `--quoth-`, never by redefining an `hw-` token.
+
+A product takes its identity from a brand file, `ramps/brands/<product>.json`: a neutral, five to eight named hues, and a shape register, an icon stroke and faces from the house roster ([design/12-brand.md](design/12-brand.md)).
+`python3 tools/ramps.py` builds it in the house's own token names, and `tools/contrast.py` refuses it if one role fails.
+An accent beside a state is not refused: at hue 150 the selected-row fill would sit 0.4 CIEDE2000 from `--hw-success-fill` against the 5 [design/12-brand.md](design/12-brand.md#the-bars-every-brand-is-held-to) requires, so the build moves the selection to the working accent at hue 125, keeps 150 on the solid and the accent text, and prints the shift.
 
 ## What is open
 
@@ -98,6 +98,12 @@ The two worth knowing before you read anything else:
   Right-to-left text inside a left-to-right product is specified; whether any product ever mirrors its whole interface is open, and the recommendation is no.
 - **There is no logomark and no wordmark.**
   A mark is a commission rather than something an agent invents.
+
+## Contributing, security and support
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how a change is proposed, [SECURITY.md](SECURITY.md) how to report a vulnerability privately, and [SUPPORT.md](SUPPORT.md) where each kind of question goes.
+[AGENTS.md](AGENTS.md) holds the tools and the suite that checks them, the rules a change to a token or a rule is held to, what CI requires before a merge, and what the weekly maintenance job does and does not check.
+[docs/publication-record.md](docs/publication-record.md) records how the first publication was scrubbed and verified.
 
 ## Licence
 
